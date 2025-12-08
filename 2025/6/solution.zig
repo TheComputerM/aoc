@@ -1,40 +1,30 @@
-// need to use -lc -lgmp flags to run/compile
-
 const std = @import("std");
-const gmp = @cImport({
-    @cInclude("gmp.h");
-});
 
 fn part_one(sheet: *std.ArrayList([][]u8), operators: *std.ArrayList(u8)) !void {
-    var output: gmp.mpz_t = undefined;
-    gmp.mpz_init_set_ui(&output, 0);
+    var output: u64 = 0;
 
     for (operators.items, 0..) |op, column_index| {
-        var column_result: gmp.mpz_t = undefined;
-        gmp.mpz_init_set_ui(&column_result, if (op == '*') 1 else 0);
+        var column_result: u64 = if (op == '*') 1 else 0;
         for (sheet.items) |row| {
             const cell = std.mem.trim(u8, row[column_index], &[_]u8{' '});
             const value = try std.fmt.parseInt(u64, cell, 10);
             switch (op) {
-                '*' => gmp.mpz_mul_ui(&column_result, &column_result, value),
-                '+' => gmp.mpz_add_ui(&column_result, &column_result, value),
+                '*' => column_result *= value,
+                '+' => column_result += value,
                 else => unreachable,
             }
         }
-        gmp.mpz_add(&output, &output, &column_result);
-        gmp.mpz_clear(&column_result);
+        output += column_result;
     }
 
-    _ = gmp.gmp_printf("Part 1: %Zd\n", &output);
+    std.debug.print("Part 1: {}\n", .{output});
 }
 
 fn part_two(sheet: *std.ArrayList([][]u8), operators: *std.ArrayList(u8)) !void {
-    var output: gmp.mpz_t = undefined;
-    gmp.mpz_init_set_ui(&output, 0);
+    var output: u64 = 0;
 
     for (operators.items, 0..) |op, column_index| {
-        var column_result: gmp.mpz_t = undefined;
-        gmp.mpz_init_set_ui(&column_result, if (op == '*') 1 else 0);
+        var column_result: u64 = if (op == '*') 1 else 0;
 
         for (0..sheet.items[0][column_index].len) |number_column_index| {
             var value: u64 = 0;
@@ -45,17 +35,15 @@ fn part_two(sheet: *std.ArrayList([][]u8), operators: *std.ArrayList(u8)) !void 
                 }
             }
             switch (op) {
-                '*' => gmp.mpz_mul_ui(&column_result, &column_result, value),
-                '+' => gmp.mpz_add_ui(&column_result, &column_result, value),
+                '*' => column_result *= value,
+                '+' => column_result += value,
                 else => unreachable,
             }
         }
 
-        gmp.mpz_add(&output, &output, &column_result);
-        gmp.mpz_clear(&column_result);
+        output += column_result;
     }
-
-    _ = gmp.gmp_printf("Part 2: %Zd\n", &output);
+    std.debug.print("Part 2: {}\n", .{output});
 }
 
 pub fn main() !void {
