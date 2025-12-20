@@ -31,19 +31,19 @@ const Range = struct {
     }
 };
 
-fn part_one(ranges: *[]Range, ingredients: *[]u64) u64 {
+fn part_one(ranges: []const Range, ingredients: []const u64) u64 {
     var output: u64 = 0;
-    for (ingredients.*) |i| {
-        if (std.sort.binarySearch(Range, ranges.*, i, Range.order)) |_| {
+    for (ingredients) |i| {
+        if (std.sort.binarySearch(Range, ranges, i, Range.order)) |_| {
             output += 1;
         }
     }
     return output;
 }
 
-fn part_two(ranges: *[]Range) u64 {
+fn part_two(ranges: []const Range) u64 {
     var output: u64 = 0;
-    for (ranges.*) |r| {
+    for (ranges) |r| {
         output += r.end - r.start + 1;
     }
     return output;
@@ -76,9 +76,9 @@ pub fn main() !void {
         try ingredients.append(allocator, try std.fmt.parseInt(u64, line, 10));
     }
 
-    var merged = try Range.merge(allocator, ranges);
+    const merged = try Range.merge(allocator, ranges);
     ranges.deinit(allocator);
 
-    std.debug.print("Part 1: {}\n", .{part_one(&merged.items, &ingredients.items)});
-    std.debug.print("Part 2: {}\n", .{part_two(&merged.items)});
+    std.debug.print("Part 1: {}\n", .{part_one(merged.items, ingredients.items)});
+    std.debug.print("Part 2: {}\n", .{part_two(merged.items)});
 }
